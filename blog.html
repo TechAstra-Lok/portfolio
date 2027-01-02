@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https: http:; connect-src 'self' https: http:; object-src 'none'; base-uri 'self';">
+    <meta name="theme-color" content="#edf6fc">
+
+    <title id="page-title">Blog Article | TechAstra Solutions</title>
+    <meta id="page-desc" name="description" content="Read technical articles on Cybersecurity, AI/ML Development, and Web Architecture.">
+    <link rel="canonical" id="page-canonical" href="https://lokeshprasai.com.np/blog.html">
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
+
+    <script src="./assets/theme-init.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="./assets/style.css?v=2.2">
+</head>
+
+<body>
+    <a href="#article-main" class="skip-link">Skip to article</a>
+    <div id="preview-banner" class="preview-banner" hidden>
+        <i class="fas fa-eye" aria-hidden="true"></i> Live Draft Preview Mode
+    </div>
+
+    <div class="bg-accent bg-accent-1" aria-hidden="true"></div>
+    <div class="bg-accent bg-accent-2" aria-hidden="true"></div>
+
+    <nav aria-label="Article navigation">
+        <a href="index.html#home" class="logo-container">
+            <img id="nav-logo" src="./assets/placeholders/logo.svg" class="logo-img" alt="Logo">
+            <span id="nav-brand" class="logo-text">TechAstra Solutions</span>
+        </a>
+        <div class="nav-right">
+            <a href="index.html#blog" class="btn-back"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Blog</a>
+            <button id="theme-toggle" class="theme-btn" type="button" aria-label="Switch between light and dark theme" title="Switch Theme"><i class="fas fa-moon" aria-hidden="true"></i></button>
+        </div>
+    </nav>
+
+    <main id="article-main" class="article-main">
+        <article class="article-card" id="article-card">
+            <div class="blog-meta" id="blog-meta">
+                <span class="tag-pill" id="blog-category"></span>
+                <span class="meta-text" id="blog-readtime"></span>
+                <span class="meta-dot">•</span>
+                <span class="meta-text" id="blog-date"></span>
+            </div>
+            <h1 id="blog-title">Loading article...</h1>
+            <p class="article-excerpt" id="blog-excerpt"></p>
+            <div class="article-cover" id="blog-cover-wrap" hidden>
+                <img id="blog-cover" src="./assets/placeholders/project.svg" alt="">
+            </div>
+            <div class="article-content" id="blog-content"></div>
+            <div class="article-actions">
+                <button type="button" id="copy-article-link" class="btn btn-outline"><i class="fas fa-link" aria-hidden="true"></i> Copy Link</button>
+                <a href="index.html#blog" class="btn"><i class="fas fa-newspaper" aria-hidden="true"></i> All Articles</a>
+            </div>
+            <nav class="article-pager" id="article-pager" aria-label="Adjacent articles"></nav>
+        </article>
+
+        <section class="article-card article-not-found" id="article-not-found" hidden>
+            <i class="fas fa-file-circle-xmark not-found-icon" aria-hidden="true"></i>
+            <h1>Article Not Found</h1>
+            <p class="article-excerpt">The requested article could not be found or may have been moved or unpublished.</p>
+            <a href="index.html#blog" class="btn"><i class="fas fa-arrow-left" aria-hidden="true"></i> Browse All Articles</a>
+        </section>
+    </main>
+
+    <footer>
+        <p id="footer-text">&copy; 2027 TechAstra Solutions | Lokesh Prasai.</p>
+        <div class="footer-links" id="footer-links"></div>
+    </footer>
+
+    <script src="./data/runtime.js?v=2.2"></script>
+    <script src="./data/config.js?v=2.2"></script>
+    <script src="./assets/sanitize.js?v=2.2"></script>
+    <script src="./assets/app.js?v=2.2"></script>
+</body>
+
+</html>

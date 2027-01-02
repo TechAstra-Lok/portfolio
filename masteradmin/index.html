@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: blob: https: http:; connect-src 'self' https://api.github.com https: http:; object-src 'none'; base-uri 'self';">
+    <title>Master Admin | TechAstra Portfolio</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+    <script src="../assets/theme-init.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="./admin.css">
+</head>
+
+<body>
+    <!-- Authentication Gate (Backend Login / GitHub PAT / Offline Editor) -->
+    <div id="auth-gate" class="auth-gate" hidden>
+        <div class="auth-card">
+            <div class="auth-brand">
+                <i class="fas fa-shield-halved"></i>
+                <div>
+                    <h2>TechAstra Master Admin</h2>
+                    <p>Secure Portfolio Content &amp; Media Manager</p>
+                </div>
+            </div>
+
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab active" data-auth-mode="backend" id="auth-tab-backend">
+                    <i class="fas fa-server"></i> Backend API
+                </button>
+                <button type="button" class="auth-tab" data-auth-mode="github" id="auth-tab-github">
+                    <i class="fab fa-github"></i> GitHub Pages
+                </button>
+                <button type="button" class="auth-tab" data-auth-mode="local" id="auth-tab-local">
+                    <i class="fas fa-laptop-code"></i> Offline Draft
+                </button>
+            </div>
+
+            <div id="auth-error" class="alert alert-error" hidden></div>
+            <div id="auth-info" class="alert alert-info" hidden></div>
+
+            <!-- Backend Login Form -->
+            <form id="auth-form-backend" class="auth-form">
+                <label for="login-api-url">API Base URL <span class="hint">(leave blank if served by server.js)</span></label>
+                <input id="login-api-url" type="url" placeholder="https://your-api.example.com" autocomplete="url">
+                <label for="login-username">Admin Username</label>
+                <input id="login-username" type="text" required autocomplete="username" placeholder="Enter admin username">
+                <label for="login-password">Admin Password</label>
+                <input id="login-password" type="password" required autocomplete="current-password" placeholder="Enter admin password">
+                <button type="submit" class="btn btn-blue btn-block" id="btn-backend-login">
+                    <i class="fas fa-right-to-bracket"></i> Sign In to Backend
+                </button>
+                <p class="auth-note">Protected with scrypt hashing, HttpOnly cookies, CSRF tokens, and rate limiting. No default passwords exist.</p>
+            </form>
+
+            <!-- GitHub Pages API Login Form -->
+            <form id="auth-form-github" class="auth-form" hidden>
+                <div class="grid-2">
+                    <div>
+                        <label for="gh-owner">GitHub Username / Org</label>
+                        <input id="gh-owner" type="text" required placeholder="TechAstra-Lok">
+                    </div>
+                    <div>
+                        <label for="gh-repo">Repository Name</label>
+                        <input id="gh-repo" type="text" required placeholder="lokesh-prasai-portfolio">
+                    </div>
+                </div>
+                <label for="gh-branch">Branch</label>
+                <input id="gh-branch" type="text" value="main" required>
+                <label for="gh-token">Fine-Grained Personal Access Token <span class="hint">(Contents: Read &amp; Write only)</span></label>
+                <input id="gh-token" type="password" required autocomplete="off" placeholder="github_pat_...">
+                <button type="submit" class="btn btn-blue btn-block" id="btn-github-login">
+                    <i class="fab fa-github"></i> Verify &amp; Connect Repo
+                </button>
+                <p class="auth-note">Your token is verified live against GitHub's API and kept only in <code>sessionStorage</code> (wiped automatically on logout or tab close). Publishes JSON, config.js, sitemap.xml, photos &amp; files straight to GitHub Pages.</p>
+            </form>
+
+            <!-- Local Offline Mode -->
+            <div id="auth-form-local" class="auth-form" hidden>
+                <p class="auth-note auth-note-lg">Edit locally in your browser without connecting a server or GitHub token. Changes stay in local draft storage for Live Preview and one-click export of <code>config.js</code>, <code>site-data.json</code>, and <code>sitemap.xml</code>.</p>
+                <button type="button" class="btn btn-outline btn-block" id="btn-enter-local">
+                    <i class="fas fa-pen-to-square"></i> Open Offline Draft Editor
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Admin Shell -->
+    <div id="admin-shell" class="admin-shell" hidden>
+        <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+        <aside class="sidebar" id="sidebar" aria-label="Admin sections">
+            <div class="brand">
+                <i class="fas fa-shield-halved brand-icon"></i>
+                <span>TechAstra Admin</span>
+                <button type="button" class="icon-btn mobile-close" id="sidebar-close" aria-label="Close sidebar"><i class="fas fa-times"></i></button>
+            </div>
+
+            <div class="mode-pill" id="mode-pill">
+                <i class="fas fa-circle"></i> <span id="mode-pill-text">Offline Draft</span>
+            </div>
+
+            <nav class="sidebar-nav" id="sidebar-nav">
+                <button type="button" class="nav-item active" data-tab="dashboard"><i class="fas fa-gauge-high"></i> Dashboard</button>
+                <button type="button" class="nav-item" data-tab="profile"><i class="fas fa-user"></i> Profile &amp; Hero</button>
+                <button type="button" class="nav-item" data-tab="layout"><i class="fas fa-bars-staggered"></i> Nav, Sections &amp; Footer</button>
+                <button type="button" class="nav-item" data-tab="skills"><i class="fas fa-code"></i> Skills</button>
+                <button type="button" class="nav-item" data-tab="services"><i class="fas fa-briefcase"></i> Services</button>
+                <button type="button" class="nav-item" data-tab="projects"><i class="fas fa-folder-open"></i> Projects</button>
+                <button type="button" class="nav-item" data-tab="gallery"><i class="fas fa-images"></i> Gallery</button>
+                <button type="button" class="nav-item" data-tab="files"><i class="fas fa-file-arrow-down"></i> Files &amp; Downloads</button>
+                <button type="button" class="nav-item" data-tab="media"><i class="fas fa-photo-film"></i> Media Library</button>
+                <button type="button" class="nav-item" data-tab="blogs"><i class="fas fa-newspaper"></i> Blogs</button>
+                <button type="button" class="nav-item" data-tab="terminal"><i class="fas fa-terminal"></i> Terminal &amp; Socials</button>
+                <button type="button" class="nav-item" data-tab="settings"><i class="fas fa-sliders"></i> Contact, SEO &amp; Theme</button>
+                <button type="button" class="nav-item" data-tab="messages" id="nav-messages"><i class="fas fa-envelope"></i> Messages <span class="badge" id="unread-badge" hidden>0</span></button>
+                <button type="button" class="nav-item" data-tab="publish"><i class="fas fa-cloud-arrow-up"></i> Publish &amp; Storage</button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <a class="nav-item" href="../index.html" target="_blank" rel="noopener noreferrer"><i class="fas fa-arrow-up-right-from-square"></i> View Live Site</a>
+                <button type="button" class="nav-item" id="theme-toggle"><i class="fas fa-sun"></i> <span>Switch Theme</span></button>
+                <button type="button" class="nav-item nav-danger" id="btn-logout"><i class="fas fa-right-from-bracket"></i> <span id="logout-label">Switch Mode</span></button>
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="icon-btn mobile-menu" id="sidebar-open" aria-label="Open sidebar"><i class="fas fa-bars"></i></button>
+                    <div>
+                        <h1 id="page-title">Dashboard</h1>
+                        <span class="dirty-indicator" id="dirty-indicator" hidden><i class="fas fa-circle"></i> Unsaved changes</span>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button type="button" class="btn btn-outline" id="btn-live-preview"><i class="fas fa-eye"></i> Preview</button>
+                    <button type="button" class="btn btn-green" id="btn-save-publish"><i class="fas fa-floppy-disk"></i> <span id="save-btn-label">Save Changes</span></button>
+                </div>
+            </header>
+
+            <div id="tab-dashboard" class="section active"></div>
+            <div id="tab-profile" class="section"></div>
+            <div id="tab-layout" class="section"></div>
+            <div id="tab-skills" class="section"></div>
+            <div id="tab-services" class="section"></div>
+            <div id="tab-projects" class="section"></div>
+            <div id="tab-gallery" class="section"></div>
+            <div id="tab-files" class="section"></div>
+            <div id="tab-media" class="section"></div>
+            <div id="tab-blogs" class="section"></div>
+            <div id="tab-terminal" class="section"></div>
+            <div id="tab-settings" class="section"></div>
+            <div id="tab-messages" class="section"></div>
+            <div id="tab-publish" class="section"></div>
+        </main>
+    </div>
+
+    <!-- Reusable Confirm Modal -->
+    <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+        <div class="modal-card">
+            <h3 id="confirm-title">Confirm Action</h3>
+            <p id="confirm-message">Are you sure?</p>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-outline" id="confirm-cancel">Cancel</button>
+                <button type="button" class="btn btn-red" id="confirm-ok">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden reusable file picker for inline image/file uploads -->
+    <input type="file" id="global-file-input" hidden>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script src="../data/runtime.js"></script>
+    <script src="../data/config.js"></script>
+    <script src="../assets/sanitize.js"></script>
+    <script src="./admin.js"></script>
+</body>
+
+</html>

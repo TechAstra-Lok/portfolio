@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 560" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="480" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="ac" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="560" rx="32" fill="url(#bg)"/>
+  <circle cx="240" cy="215" r="88" fill="url(#ac)" fill-opacity="0.22" stroke="url(#ac)" stroke-width="3"/>
+  <circle cx="240" cy="200" r="44" fill="#cbd5e1" fill-opacity="0.88"/>
+  <path d="M150 385C150 328 190 292 240 292C290 292 330 328 330 385V410C330 418 323 424 315 424H165C157 424 150 418 150 410V385Z" fill="#cbd5e1" fill-opacity="0.88"/>
+  <rect x="86" y="460" width="308" height="44" rx="22" fill="#0f172a" fill-opacity="0.6" stroke="url(#ac)" stroke-opacity="0.5"/>
+  <text x="240" y="488" text-anchor="middle" fill="#e2e8f0" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="600">Upload Profile.jpg in Admin</text>
+</svg>

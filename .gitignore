@@ -1,0 +1,11 @@
+# Backend secrets & runtime data (never commit to GitHub)
+server/config.json
+server/storage/sessions.json
+server/storage/messages.json
+server/storage/*.tmp
+.env
+.env.*
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

@@ -16,6 +16,10 @@ primary_region = 'sin'
   COOKIE_SECURE = "true"
   ALLOWED_ORIGINS = "https://lokeshprasai.com.np,https://www.lokeshprasai.com.np"
 
+[[mounts]]
+  source = 'portfolio_data'
+  destination = '/data'
+
 [http_service]
   internal_port = 8080
   force_https = true

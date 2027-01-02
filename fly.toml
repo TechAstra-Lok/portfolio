@@ -1,29 +1,40 @@
-primary_region = "sin"
+# fly.toml app configuration file generated for portfolio-luwx6a on 2027-01-02T15:17:07Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'portfolio-luwx6a'
+primary_region = 'sin'
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = 'Dockerfile'
 
 [env]
-  HOST = "0.0.0.0"
-  PORT = "3000"
-  DATA_ROOT = "/data"
-  COOKIE_SECURE = "true"
-  ALLOWED_ORIGINS = "https://lokeshprasai.com.np,https://www.lokeshprasai.com.np"
+  ALLOWED_ORIGINS = 'https://lokeshprasai.com.np,https://www.lokeshprasai.com.np'
+  COOKIE_SECURE = 'true'
+  DATA_ROOT = '/data'
+  HOST = '0.0.0.0'
+  PORT = '3000'
+
+[[mounts]]
+  source = 'portfolio_data'
+  destination = '/data'
 
 [http_service]
-  internal_port = 3000
+  internal_port = 8080
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = 'stop'
   auto_start_machines = true
   min_machines_running = 0
 
   [[http_service.checks]]
-    interval = "30s"
-    timeout = "5s"
-    grace_period = "10s"
-    method = "GET"
-    path = "/api/health"
+    interval = '30s'
+    timeout = '5s'
+    grace_period = '10s'
+    method = 'GET'
+    path = '/api/health'
 
-[[mounts]]
-  source = "portfolio_data"
-  destination = "/data"
+[[vm]]
+  memory = '1gb'
+  cpu_kind = 'shared'
+  cpus = 1

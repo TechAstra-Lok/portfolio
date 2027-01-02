@@ -1,0 +1,7 @@
+.git
+.env
+.env.*
+server/config.json
+server/storage/sessions.json
+server/storage/messages.json
+node_modules

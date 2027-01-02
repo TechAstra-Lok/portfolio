@@ -8,16 +8,19 @@ const crypto = require('crypto');
 // ---------- Configuration ----------
 
 const ROOT_DIR = path.resolve(__dirname, '..');
-const DATA_DIR = path.join(ROOT_DIR, 'data');
-const ASSETS_DIR = path.join(ROOT_DIR, 'assets');
+const MUTABLE_ROOT = process.env.DATA_ROOT ? path.resolve(process.env.DATA_ROOT) : ROOT_DIR;
+const IS_CUSTOM_DATA_ROOT = MUTABLE_ROOT !== ROOT_DIR;
+
+const DATA_DIR = path.join(MUTABLE_ROOT, 'data');
+const ASSETS_DIR = path.join(MUTABLE_ROOT, 'assets');
 const GALLERY_DIR = path.join(ASSETS_DIR, 'gallery');
 const FILES_DIR = path.join(ASSETS_DIR, 'files');
-const STORAGE_DIR = path.join(__dirname, 'storage');
+const STORAGE_DIR = IS_CUSTOM_DATA_ROOT ? path.join(MUTABLE_ROOT, 'storage') : path.join(__dirname, 'storage');
 
 const SITE_JSON_PATH = path.join(DATA_DIR, 'site-data.json');
 const CONFIG_JS_PATH = path.join(DATA_DIR, 'config.js');
-const SITEMAP_PATH = path.join(ROOT_DIR, 'sitemap.xml');
-const AUTH_CONFIG_PATH = path.join(__dirname, 'config.json');
+const SITEMAP_PATH = path.join(MUTABLE_ROOT, 'sitemap.xml');
+const AUTH_CONFIG_PATH = IS_CUSTOM_DATA_ROOT ? path.join(MUTABLE_ROOT, 'auth-config.json') : path.join(__dirname, 'config.json');
 const SESSIONS_PATH = path.join(STORAGE_DIR, 'sessions.json');
 const MESSAGES_PATH = path.join(STORAGE_DIR, 'messages.json');
 
@@ -67,6 +70,31 @@ const ALLOWED_FILE_EXTS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', '
 [DATA_DIR, ASSETS_DIR, GALLERY_DIR, FILES_DIR, STORAGE_DIR].forEach(dir => {
     fs.mkdirSync(dir, { recursive: true });
 });
+
+// Seed initial data & media into custom DATA_ROOT (e.g. Fly.io volume /data) on first boot
+if (IS_CUSTOM_DATA_ROOT) {
+    const seedFileIfMissing = (src, dest) => {
+        if (fs.existsSync(src) && !fs.existsSync(dest)) {
+            fs.mkdirSync(path.dirname(dest), { recursive: true });
+            fs.copyFileSync(src, dest);
+        }
+    };
+    const seedDir = (srcDir, destDir, imagesOnly) => {
+        if (!fs.existsSync(srcDir)) return;
+        for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+            if (!entry.isFile() || entry.name.startsWith('.')) continue;
+            const ext = path.extname(entry.name).slice(1).toLowerCase();
+            if (!ALLOWED_FILE_EXTS.has(ext)) continue;
+            if (imagesOnly && !ALLOWED_IMAGE_EXTS.has(ext)) continue;
+            seedFileIfMissing(path.join(srcDir, entry.name), path.join(destDir, entry.name));
+        }
+    };
+    seedFileIfMissing(path.join(ROOT_DIR, 'data', 'site-data.json'), SITE_JSON_PATH);
+    seedFileIfMissing(path.join(ROOT_DIR, 'data', 'config.js'), CONFIG_JS_PATH);
+    seedDir(path.join(ROOT_DIR, 'assets'), ASSETS_DIR, true);
+    seedDir(path.join(ROOT_DIR, 'assets', 'gallery'), GALLERY_DIR, false);
+    seedDir(path.join(ROOT_DIR, 'assets', 'files'), FILES_DIR, false);
+}
 
 // ---------- Atomic File Helpers ----------
 
@@ -592,7 +620,7 @@ function resolveMediaPath(relPath) {
     const raw = String(relPath || '').trim().replace(/\\/g, '/').replace(/^\.\//, '');
     if (!raw || raw.includes('\0') || raw.includes('..')) return null;
     if (!raw.startsWith('assets/')) return null;
-    const resolved = path.resolve(ROOT_DIR, raw);
+    const resolved = path.resolve(MUTABLE_ROOT, raw);
     const allowedPrefix = path.resolve(ASSETS_DIR) + path.sep;
     if (!resolved.startsWith(allowedPrefix)) return null;
     // Protect placeholders and code files
@@ -730,6 +758,13 @@ function serveStaticFile(req, res, pathname) {
     let target = path.resolve(ROOT_DIR, '.' + decoded);
     if (!target.startsWith(ROOT_DIR + path.sep) && target !== ROOT_DIR) {
         res.writeHead(404); res.end('Not Found'); return;
+    }
+
+    if (IS_CUSTOM_DATA_ROOT && (decoded.startsWith('/assets/') || decoded === '/data/site-data.json' || decoded === '/data/config.js')) {
+        const mutableTarget = path.resolve(MUTABLE_ROOT, '.' + decoded);
+        if (mutableTarget.startsWith(MUTABLE_ROOT + path.sep) && fs.existsSync(mutableTarget) && fs.statSync(mutableTarget).isFile()) {
+            target = mutableTarget;
+        }
     }
 
     if (fs.existsSync(target) && fs.statSync(target).isDirectory()) {
